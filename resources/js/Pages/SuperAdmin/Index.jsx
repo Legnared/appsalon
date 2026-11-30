@@ -86,12 +86,24 @@ export default function SuperAdminIndex({ tenants = [], resumen = {}, infra = {}
                     </p>
                 </div>
 
-                <Link
-                    href={SuperAdminTenantController.showCrear.url()}
-                    className="boton superadmin-btn-nueva"
-                >
-                    + Nueva Barbería
-                </Link>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center' }}>
+                    <button
+                        type="button"
+                        className="boton-secundario"
+                        style={{ margin: 0 }}
+                        onClick={() =>
+                            router.post(SuperAdminTenantController.sembrarDemo.url(), {}, { preserveScroll: true })
+                        }
+                    >
+                        Sembrar / Actualizar Demo (Azul)
+                    </button>
+                    <Link
+                        href={SuperAdminTenantController.showCrear.url()}
+                        className="boton superadmin-btn-nueva"
+                    >
+                        + Nueva Barbería
+                    </Link>
+                </div>
             </div>
 
             <Alertas />

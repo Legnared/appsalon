@@ -111,6 +111,7 @@ Route::middleware(['auth', 'bitacora_admin'])->group(function () {
     Route::post('/super-admin/barberias/{tenant}/toggle', [SuperAdminTenantController::class, 'toggleActivo'])->name('superadmin.tenants.toggle');
     Route::get('/super-admin/barberias/{tenant}/previsualizar', [SuperAdminTenantController::class, 'previsualizar'])->name('superadmin.tenants.previsualizar');
     Route::post('/super-admin/correo-prueba', [SuperAdminTenantController::class, 'enviarCorreoPrueba'])->name('superadmin.mail.test');
+    Route::post('/super-admin/sembrar-demo', [SuperAdminTenantController::class, 'sembrarDemo'])->name('superadmin.demo.seed');
 
     Route::get('/super-admin/cuenta-roles', [SuperAdminCuentaController::class, 'index'])->name('superadmin.cuenta.index');
     Route::post('/super-admin/cuenta-roles/perfil', [SuperAdminCuentaController::class, 'actualizarPerfil'])->name('superadmin.cuenta.perfil');

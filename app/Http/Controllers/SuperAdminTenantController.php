@@ -456,6 +456,25 @@ class SuperAdminTenantController extends Controller
         return back()->with('exito', "Barbería '{$tenant->nombre}' {$estadoTexto}.");
     }
 
+    public function sembrarDemo(): RedirectResponse
+    {
+        app(\Database\Seeders\DemoBarberiaAzulSeeder::class)->run();
+
+        BitacoraService::registrar(
+            modulo: 'tenants',
+            accion: 'demo_sembrada',
+            descripcion: "Se sembró/actualizó la barbería demo pública 'Kingsman Barber Club' (slug: demo).",
+            detalles: ['slug' => 'demo', 'tema_diseno' => 'moderno_urbano'],
+            nivel: 'exito',
+            entidadTipo: 'Tenant'
+        );
+
+        return back()->with(
+            'exito',
+            "Demo 'Kingsman Barber Club' (demo.angeldevsign.com) lista con 3 barberos, 5 servicios, 4 productos y 1 ausencia de ejemplo."
+        );
+    }
+
     private function sanitizeFeatures(array $input, string $plan): array
     {
         $defaults = $this->features->defaultsForPlan($plan);
