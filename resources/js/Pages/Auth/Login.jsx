@@ -3,10 +3,11 @@ import Alertas from '@/Components/Alertas';
 import PasswordInput from '@/Components/PasswordInput';
 import AuthController from '@/actions/App/Http/Controllers/AuthController';
 
-export default function Login() {
+export default function Login({ esPortalMaestro = false }) {
     const { data, setData, post, processing } = useForm({
         email: '',
         password: '',
+        modo_saas: Boolean(esPortalMaestro),
     });
 
     const handleSubmit = (e) => {
@@ -16,10 +17,16 @@ export default function Login() {
 
     return (
         <>
-            <Head title="Login" />
+            <Head title={esPortalMaestro ? 'Consola Maestra SaaS' : 'Login'} />
 
-            <h1 className="nombre-pagina">Login</h1>
-            <p className="descripcion-pagina">Inicia sesión con tus datos</p>
+            <h1 className="nombre-pagina">
+                {esPortalMaestro ? 'Consola Maestra SaaS' : 'Login'}
+            </h1>
+            <p className="descripcion-pagina">
+                {esPortalMaestro
+                    ? 'Acceso exclusivo de desarrollador · Angel DevSign'
+                    : 'Inicia sesión con tus datos'}
+            </p>
 
             <Alertas />
 
@@ -55,9 +62,11 @@ export default function Login() {
             </form>
 
             <div className="acciones">
-                <Link href={AuthController.showCrear.url()}>
-                    ¿Aún no tienes una cuenta? Crear una
-                </Link>
+                {!esPortalMaestro && (
+                    <Link href={AuthController.showCrear.url()}>
+                        ¿Aún no tienes una cuenta? Crear una
+                    </Link>
+                )}
                 <Link href={AuthController.showOlvide.url()}>
                     ¿Olvidaste tú Contraseña?
                 </Link>

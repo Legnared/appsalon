@@ -39,8 +39,14 @@ class ResolveTenant
             }
         }
 
+        $esPortalMaestro = $this->isMasterAdminHost($request->getHost());
+        $enPreview = $request->hasSession() && $request->session()->has('superadmin_preview_tenant_slug');
+        $modoConsolaMaestra = $esPortalMaestro && ! $enPreview;
+
         $this->tenantContext->set($tenant);
+        $this->tenantContext->setMasterPortal($modoConsolaMaestra);
         View::share('currentTenant', $tenant);
+        View::share('isMasterPortal', $modoConsolaMaestra);
 
         // Guardia Cross-Tenant: un usuario no Super-Admin jamás puede operar en otra barbería
         $user = $request->user();
@@ -164,5 +170,20 @@ class ResolveTenant
         }
 
         return $candidate;
+    }
+
+    private function isMasterAdminHost(string $host): bool
+    {
+        $host = strtolower(trim($host));
+        if ($host === '' || filter_var($host, FILTER_VALIDATE_IP)) {
+            return false;
+        }
+
+        $baseDomain = strtolower(trim((string) config('app.base_domain', ''), " .\t\n\r\0\x0B"));
+        if ($baseDomain !== '' && $host === 'admin.' . $baseDomain) {
+            return true;
+        }
+
+        return str_starts_with($host, 'admin.');
     }
 }

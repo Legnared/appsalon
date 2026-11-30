@@ -7,10 +7,19 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     @php
-        $tenantNombre = isset($currentTenant) && $currentTenant ? $currentTenant->nombre : config('app.name', "Danny's BarberShop");
-        $tenantLogo = isset($currentTenant) && $currentTenant ? $currentTenant->logo_url : '/img/icono.png';
-        $tenantColor = strtolower((string) (isset($currentTenant) && $currentTenant ? ($currentTenant->color_primario ?: '#d4a259') : '#d4a259'));
-        $tenantTema = isset($currentTenant) && $currentTenant ? $currentTenant->temaDiseno() : 'rustico_editorial';
+        $esConsolaMaestra = isset($isMasterPortal) && $isMasterPortal;
+        $tenantNombre = $esConsolaMaestra
+            ? 'Angel DevSign · Consola SaaS'
+            : (isset($currentTenant) && $currentTenant ? $currentTenant->nombre : config('app.name', "Danny's BarberShop"));
+        $tenantLogo = $esConsolaMaestra
+            ? '/img/icono.png'
+            : (isset($currentTenant) && $currentTenant ? $currentTenant->logo_url : '/img/icono.png');
+        $tenantColor = $esConsolaMaestra
+            ? '#d4a259'
+            : strtolower((string) (isset($currentTenant) && $currentTenant ? ($currentTenant->color_primario ?: '#d4a259') : '#d4a259'));
+        $tenantTema = $esConsolaMaestra
+            ? 'moderno_urbano'
+            : (isset($currentTenant) && $currentTenant ? $currentTenant->temaDiseno() : 'rustico_editorial');
         $esTemaCustom = $tenantColor !== '#d4a259';
     @endphp
     <title inertia>{{ $tenantNombre }}</title>

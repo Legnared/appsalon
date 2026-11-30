@@ -8,9 +8,21 @@ class TenantContext
 {
     private ?Tenant $tenant = null;
 
+    private bool $masterPortal = false;
+
     public function set(?Tenant $tenant): void
     {
         $this->tenant = $tenant;
+    }
+
+    public function setMasterPortal(bool $value): void
+    {
+        $this->masterPortal = $value;
+    }
+
+    public function isMasterPortal(): bool
+    {
+        return $this->masterPortal;
     }
 
     public function current(): ?Tenant
@@ -82,6 +94,22 @@ class TenantContext
      */
     public function frontendPayload(): array
     {
+        if ($this->masterPortal) {
+            return [
+                'id' => $this->tenant?->id,
+                'nombre' => 'Angel DevSign · Consola SaaS',
+                'slug' => 'admin',
+                'tagline' => 'Panel Maestro Multi-Tenant de Barberías',
+                'logo_url' => '/img/icono.png',
+                'hero_url' => '/img/1.webp',
+                'color_primario' => '#d4a259',
+                'tema_diseno' => 'moderno_urbano',
+                'whatsapp_negocio' => '',
+                'plan' => 'anual',
+                'es_portal_maestro' => true,
+            ];
+        }
+
         if ($this->tenant) {
             return $this->tenant->toFrontendArray();
         }

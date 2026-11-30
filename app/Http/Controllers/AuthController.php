@@ -16,9 +16,31 @@ use Inertia\Response;
 
 class AuthController extends Controller
 {
-    public function showLogin(): Response
+    public function showLogin(Request $request): Response|RedirectResponse
     {
-        return Inertia::render('Auth/Login');
+        $esPortalMaestro = app(\App\Services\TenantContext::class)->isMasterPortal();
+        $user = $request->user();
+
+        if ($esPortalMaestro && $user instanceof Usuario && $user->puedeVerBitacora()) {
+            return redirect('/super-admin');
+        }
+
+        return Inertia::render('Auth/Login', [
+            'esPortalMaestro' => $esPortalMaestro,
+        ]);
+    }
+
+    public function showSaasLogin(Request $request): Response|RedirectResponse
+    {
+        $user = $request->user();
+
+        if ($user instanceof Usuario && $user->puedeVerBitacora()) {
+            return redirect('/super-admin');
+        }
+
+        return Inertia::render('Auth/Login', [
+            'esPortalMaestro' => true,
+        ]);
     }
 
     public function login(Request $request): RedirectResponse
@@ -32,7 +54,12 @@ class AuthController extends Controller
             'password.required' => 'El Password es Obligatorio',
         ]);
 
-        $usuario = Usuario::where('email', $validated['email'])->first();
+        $esPortalMaestro = app(\App\Services\TenantContext::class)->isMasterPortal()
+            || $request->boolean('modo_saas');
+
+        $usuario = $esPortalMaestro
+            ? Usuario::withoutGlobalScope('tenant')->where('email', $validated['email'])->first()
+            : Usuario::where('email', $validated['email'])->first();
 
         if (! $usuario) {
             BitacoraService::registrar(
@@ -45,6 +72,23 @@ class AuthController extends Controller
 
             return back()->withErrors([
                 'email' => 'Usuario no encontrado',
+            ])->onlyInput('email');
+        }
+
+        if ($esPortalMaestro && ! $usuario->puedeVerBitacora()) {
+            BitacoraService::registrar(
+                modulo: 'autenticacion',
+                accion: 'login_portal_maestro_denegado',
+                descripcion: "Usuario no Super-Admin ({$usuario->email}) intentó acceder al portal maestro.",
+                detalles: ['email' => $usuario->email, 'rol' => $usuario->rol],
+                nivel: 'alerta',
+                entidadTipo: 'Usuario',
+                entidadId: $usuario->id,
+                actor: $usuario
+            );
+
+            return back()->withErrors([
+                'email' => 'Acceso exclusivo para Super-Admin SaaS. Inicia sesión desde el enlace de tu barbería.',
             ])->onlyInput('email');
         }
 
@@ -78,6 +122,10 @@ class AuthController extends Controller
             entidadId: $usuario->id,
             actor: $usuario
         );
+
+        if ($esPortalMaestro && $usuario->puedeVerBitacora()) {
+            return redirect('/super-admin');
+        }
 
         if ($usuario->esAdmin() || $usuario->esBarbero()) {
             return redirect('/admin');

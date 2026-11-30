@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Route;
 
 // Iniciar Sesión (con rate limiting anti fuerza bruta)
 Route::get('/', [AuthController::class, 'showLogin'])->name('login');
+Route::get('/saas', [AuthController::class, 'showSaasLogin'])->name('saas.login');
 Route::post('/', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.attempt');
 Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
 
