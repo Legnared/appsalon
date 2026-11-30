@@ -23,3 +23,66 @@
         border: 1px solid rgba(140, 235, 100, 0.4);
     }
 }
+
+// ======================================================
+// SweetAlert2 — Escala legible sobre html { font-size: 62.5% }
+// ======================================================
+.swal2-popup {
+    font-size: 1.55rem !important;
+    width: min(92vw, 48rem) !important;
+    padding: 2.6rem 2.4rem !important;
+    border-radius: 1.6rem !important;
+    border: 1px solid rgba(212, 162, 89, 0.28) !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6) !important;
+
+    .swal2-title {
+        font-size: 2.3rem !important;
+        line-height: 1.25 !important;
+        padding-top: 0.4rem !important;
+    }
+
+    .swal2-html-container {
+        font-size: 1.55rem !important;
+        line-height: 1.55 !important;
+        margin-top: 1rem !important;
+    }
+
+    .swal2-icon {
+        width: 5.6rem !important;
+        height: 5.6rem !important;
+        margin: 0.4rem auto 1.2rem !important;
+    }
+
+    .swal2-actions {
+        gap: 1rem !important;
+        margin-top: 2rem !important;
+    }
+
+    .swal2-confirm,
+    .swal2-cancel,
+    .swal2-deny {
+        font-size: 1.48rem !important;
+        font-weight: 700 !important;
+        padding: 1.1rem 2.2rem !important;
+        border-radius: 1rem !important;
+        min-height: 4.4rem !important;
+    }
+}
+
+.swal2-popup.swal2-toast {
+    width: auto !important;
+    max-width: 90vw !important;
+    padding: 1.2rem 1.8rem !important;
+    font-size: 1.4rem !important;
+
+    .swal2-title {
+        font-size: 1.45rem !important;
+        padding-top: 0 !important;
+    }
+
+    .swal2-icon {
+        width: 2.4rem !important;
+        height: 2.4rem !important;
+        margin: 0 0.8rem 0 0 !important;
+    }
+}
