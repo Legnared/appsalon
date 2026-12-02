@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BarberoPausa;
 use App\Models\Cita;
 use App\Models\Usuario;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -15,7 +18,8 @@ class AdminController extends Controller
         $user = $request->user();
         $esSoloBarbero = $user && ! $user->esAdmin() && $user->esBarbero();
 
-        $fecha = (string) $request->query('fecha', now()->toDateString());
+        $ahoraMx = BarberoPausa::ahoraMx();
+        $fecha = (string) $request->query('fecha', $ahoraMx->toDateString());
         $partes = explode('-', $fecha);
 
         if (
@@ -90,17 +94,66 @@ class AdminController extends Controller
             })
             ->values();
 
-        $barberos = $esSoloBarbero
-            ? []
-            : Usuario::barberos()
-                ->orderByDesc('activo')
-                ->orderBy('nombre')
-                ->get(['id', 'nombre', 'apellido', 'activo']);
+        $todosBarberos = Usuario::barberos()
+            ->orderByDesc('activo')
+            ->orderBy('nombre')
+            ->get(['id', 'nombre', 'apellido', 'activo', 'comida_inicio', 'comida_duracion_minutos']);
+
+        $barberos = $esSoloBarbero ? [] : $todosBarberos;
+        $colegasActivos = $todosBarberos
+            ->where('activo', true)
+            ->map(fn (Usuario $b) => [
+                'id' => $b->id,
+                'nombre_completo' => $b->nombre_completo,
+                'comida_inicio' => $b->comida_inicio ? substr((string) $b->comida_inicio, 0, 5) : '',
+                'comida_duracion_minutos' => (int) ($b->comida_duracion_minutos ?? 60),
+            ])
+            ->values();
+
+        $hoyMx = $ahoraMx->toDateString();
+        $pausasHoy = Schema::hasTable('barbero_pausas')
+            ? BarberoPausa::with(['barbero:id,nombre,apellido', 'confirmadoPor:id,nombre,apellido'])
+                ->whereNull('finalizada_en')
+                ->whereDate('inicia_en', $hoyMx)
+                ->when($esSoloBarbero, fn ($q) => $q->where('barbero_id', $user->id))
+                ->orderBy('inicia_en')
+                ->get()
+                ->map(function (BarberoPausa $p) use ($ahoraMx, $hoyMx) {
+                    $inicia = Carbon::parse($p->inicia_en->format('Y-m-d H:i:s'), BarberoPausa::TIMEZONE);
+                    $termina = Carbon::parse($p->termina_en->format('Y-m-d H:i:s'), BarberoPausa::TIMEZONE);
+                    $inicioMin = BarberoPausa::horaAMinutos($p->inicia_en->format('H:i')) ?? 0;
+                    $finMin = BarberoPausa::horaAMinutos($p->termina_en->format('H:i')) ?? 0;
+                    $conflictos = BarberoPausa::detectarConflictos($p->barbero_id, $hoyMx, $inicioMin, $finMin);
+
+                    return [
+                        'id' => $p->id,
+                        'barbero_id' => $p->barbero_id,
+                        'barbero_nombre' => $p->barbero?->nombre_completo ?? 'Barbero',
+                        'tipo' => $p->tipo,
+                        'motivo' => $p->motivo,
+                        'inicia_en' => $p->inicia_en?->format('H:i'),
+                        'termina_en' => $p->termina_en?->format('H:i'),
+                        'en_curso' => $ahoraMx->between($inicia, $termina),
+                        'ya_termino' => $ahoraMx->greaterThanOrEqualTo($termina),
+                        'minutos_restantes' => max(0, (int) ceil($ahoraMx->diffInSeconds($termina, false) / 60)),
+                        'estado' => $p->estado,
+                        'confirmado_por' => $p->confirmadoPor?->nombre_completo,
+                        'citas_en_conflicto' => $conflictos['citas'],
+                    ];
+                })
+                ->values()
+            : [];
 
         return Inertia::render('Admin/Index', [
             'citas' => $citas,
             'fecha' => $fecha,
             'barberos' => $barberos,
+            'colegasActivos' => $colegasActivos,
+            'pausasHoy' => $pausasHoy,
+            'miComidaHabitual' => [
+                'comida_inicio' => $user?->comida_inicio ? substr((string) $user->comida_inicio, 0, 5) : '',
+                'comida_duracion_minutos' => (int) ($user?->comida_duracion_minutos ?? 60),
+            ],
             'barberoFiltro' => $barberoFiltro,
             'soloBarbero' => $esSoloBarbero,
         ]);

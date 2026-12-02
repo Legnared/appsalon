@@ -5,6 +5,7 @@ import Swal from 'sweetalert2';
 import Barra from '@/Components/Barra';
 import BarberDatePicker from '@/Components/BarberDatePicker';
 import PaginadorLista from '@/Components/PaginadorLista';
+import PausasBarberoPanel from '@/Components/PausasBarberoPanel';
 import AdminController from '@/actions/App/Http/Controllers/AdminController';
 import APIController from '@/actions/App/Http/Controllers/APIController';
 import PagoController from '@/actions/App/Http/Controllers/PagoController';
@@ -36,6 +37,9 @@ export default function AdminIndex({
     citas = [],
     fecha = '',
     barberos = [],
+    colegasActivos = [],
+    pausasHoy = [],
+    miComidaHabitual = { comida_inicio: '', comida_duracion_minutos: 60 },
     barberoFiltro = 'todos',
     soloBarbero = false,
 }) {
@@ -322,6 +326,13 @@ export default function AdminIndex({
             </p>
 
             <Barra />
+
+            <PausasBarberoPanel
+                pausasHoy={pausasHoy}
+                colegasActivos={colegasActivos}
+                miComidaHabitual={miComidaHabitual}
+                soloBarbero={soloBarbero}
+            />
 
             <section className="agenda-control">
                 <div className="agenda-control-header">

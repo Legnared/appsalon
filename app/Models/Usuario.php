@@ -29,6 +29,8 @@ class Usuario extends Authenticatable
         'rol',
         'es_barbero',
         'especialidad',
+        'comida_inicio',
+        'comida_duracion_minutos',
         'foto',
         'activo',
         'barbero_id',
@@ -53,6 +55,7 @@ class Usuario extends Authenticatable
             'es_barbero' => 'boolean',
             'activo' => 'boolean',
             'confirmado' => 'boolean',
+            'comida_duracion_minutos' => 'integer',
             'password' => 'hashed',
         ];
     }

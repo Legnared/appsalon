@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BarberoAusencia;
+use App\Models\BarberoPausa;
 use App\Models\Cita;
 use App\Models\CitaServicio;
 use App\Models\HorarioLaboral;
@@ -92,7 +93,11 @@ class APIController extends Controller
             ->values()
             ->all();
 
-        $slots = array_map(function (string $horaSlot) use ($horasOcupadasMin, $intervalo) {
+        $ventanasPausa = is_numeric($barberoId)
+            ? BarberoPausa::ventanasDelDia((int) $barberoId, $fecha)
+            : [];
+
+        $slots = array_map(function (string $horaSlot) use ($horasOcupadasMin, $intervalo, $ventanasPausa) {
             $slotMin = $this->horaAMinutos($horaSlot);
             $ocupado = false;
 
@@ -103,11 +108,27 @@ class APIController extends Controller
                 }
             }
 
+            // Spec 024: Avisar sin bloquear si el horario coincide con comida habitual o pausa del barbero
+            $ventana = $slotMin !== null ? BarberoPausa::ventanaEnSlot($ventanasPausa, $slotMin, $intervalo) : null;
+            $avisoTexto = null;
+            if ($ventana !== null) {
+                $avisoTexto = $ventana['tipo'] === 'comida'
+                    ? "Es posible que a esta hora el barbero esté en su hora de comida ({$ventana['inicio_hora']}–{$ventana['fin_hora']}). Puedes continuar con tu reserva normalmente."
+                    : "Es posible que a esta hora el barbero esté ausente por una salida breve ({$ventana['motivo']}, {$ventana['inicio_hora']}–{$ventana['fin_hora']}). Puedes continuar con tu reserva normalmente.";
+            }
+
             return [
                 'hora' => $horaSlot,
                 'disponible' => ! $ocupado,
+                'aviso_pausa' => $ventana !== null,
+                'aviso_pausa_motivo' => $ventana['motivo'] ?? null,
+                'aviso_pausa_texto' => $avisoTexto,
             ];
         }, $horariosBase);
+
+        $pausaEnCurso = is_numeric($barberoId)
+            ? BarberoPausa::pausasActivasAhora()->firstWhere('barbero_id', (int) $barberoId)
+            : null;
 
         return response()->json([
             'fecha' => $fecha,
@@ -117,6 +138,7 @@ class APIController extends Controller
             'hora_cierre' => $configDia['hora_cierre'],
             'intervalo_minutos' => $intervalo,
             'barbero_id' => is_numeric($barberoId) ? (int) $barberoId : null,
+            'pausa_en_curso' => $pausaEnCurso,
             'slots' => $slots,
         ]);
     }

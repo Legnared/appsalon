@@ -44,6 +44,7 @@ export default function CitaIndex({
     serviciosIniciales = [],
     barberosActivos = [],
     ausenciasProximas = [],
+    pausasEnCurso = [],
     barberoPreferidoId = null,
     diasCerrados = [0],
     pagoConfig = {},
@@ -430,6 +431,30 @@ export default function CitaIndex({
             <p className="descripcion-pagina">Elige tus servicios, barbero y horario disponible</p>
 
             <Barra />
+
+            {pausasEnCurso.length > 0 && (
+                <div
+                    role="status"
+                    style={{
+                        margin: '0 0 1.6rem',
+                        padding: '1.2rem 1.6rem',
+                        borderRadius: '1rem',
+                        border: '1px solid rgba(212, 162, 89, 0.32)',
+                        background: 'rgba(212, 162, 89, 0.07)',
+                        fontSize: '1.32rem',
+                        color: '#f5efe6',
+                        lineHeight: 1.45,
+                    }}
+                >
+                    {pausasEnCurso.map((p) => (
+                        <div key={p.id}>
+                            <strong style={{ color: '#f0c674' }}>{p.barbero_nombre}</strong> estará
+                            en pausa breve ({p.motivo}) unos {p.minutos_restantes} min (regresa ~
+                            {p.termina_en} hrs). Puedes agendar normalmente.
+                        </div>
+                    ))}
+                </div>
+            )}
 
             {ausenciasProximas.length > 0 && (
                 <div
@@ -899,6 +924,30 @@ export default function CitaIndex({
                                     ))}
                                 </div>
                             )}
+
+                            {(() => {
+                                const slotElegido = slotsHorario.find((s) => s.hora === hora);
+                                if (!slotElegido?.aviso_pausa) return null;
+                                return (
+                                    <p
+                                        role="note"
+                                        style={{
+                                            margin: '1.1rem 0 0',
+                                            padding: '1rem 1.3rem',
+                                            borderRadius: '0.9rem',
+                                            border: '1px solid rgba(212, 162, 89, 0.42)',
+                                            background: 'rgba(212, 162, 89, 0.1)',
+                                            color: '#f5efe6',
+                                            fontSize: '1.3rem',
+                                            lineHeight: 1.45,
+                                        }}
+                                    >
+                                        <strong style={{ color: '#f0c674' }}>Aviso:</strong>{' '}
+                                        {slotElegido.aviso_pausa_texto ||
+                                            'Es posible que a esta hora el barbero esté ausente por comida u otra salida breve. Puedes continuar con tu reserva normalmente.'}
+                                    </p>
+                                );
+                            })()}
                         </div>
 
                         {alertaFormulario && (

@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\APIController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BarberoController;
+use App\Http\Controllers\BarberoPausaController;
 use App\Http\Controllers\BitacoraController;
 use App\Http\Controllers\CitaController;
 use App\Http\Controllers\ClienteController;
@@ -55,9 +56,17 @@ Route::middleware('auth')->group(function () {
 // Webhook Bancario / Terminal POS (multi-gateway + rate limiting)
 Route::post('/api/webhooks/pagos/{gateway}', [PagoWebhookController::class, 'handle'])->middleware('throttle:60,1')->name('api.pagos.webhook');
 
-// Agenda compartida (Admin ve todos / Barbero ve solo sus citas)
+// Agenda compartida y Pausas Dinámicas (Admin ve todos / Barbero ve solo sus citas)
 Route::middleware(['auth', 'staff'])->group(function () {
     Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');
+
+    // Spec 024: Pausas dinámicas, comida habitual y cobertura directa entre barberos
+    Route::post('/api/pausas', [BarberoPausaController::class, 'crear'])->name('api.pausas.crear');
+    Route::patch('/api/pausas/{pausa}', [BarberoPausaController::class, 'actualizar'])->name('api.pausas.actualizar');
+    Route::post('/api/pausas/{pausa}/terminar', [BarberoPausaController::class, 'terminar'])->name('api.pausas.terminar');
+    Route::post('/api/pausas/{pausa}/confirmar', [BarberoPausaController::class, 'confirmar'])->middleware('admin')->name('api.pausas.confirmar');
+    Route::post('/api/pausas/comida-habitual', [BarberoPausaController::class, 'guardarComidaHabitual'])->name('api.pausas.comida');
+    Route::post('/api/citas/{cita}/cubrir', [BarberoPausaController::class, 'cubrirCita'])->name('api.citas.cubrir');
 });
 
 // Panel de Administración Exclusivo Dueño (Servicios, Barberos, Clientes)

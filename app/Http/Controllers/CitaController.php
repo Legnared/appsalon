@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BarberoAusencia;
+use App\Models\BarberoPausa;
 use App\Models\HorarioLaboral;
 use App\Models\Servicio;
 use App\Models\Usuario;
@@ -44,6 +45,7 @@ class CitaController extends Controller
             'serviciosIniciales' => Servicio::where('activo', true)->orderBy('id')->get(),
             'barberosActivos' => $barberos,
             'ausenciasProximas' => $ausenciasProximas,
+            'pausasEnCurso' => BarberoPausa::pausasActivasAhora(),
             'barberoPreferidoId' => $request->user()?->barbero_id,
             'diasCerrados' => HorarioLaboral::diasCerrados(),
             'pagoConfig' => [
@@ -53,7 +55,7 @@ class CitaController extends Controller
                 'spei' => $pagoConfig['spei'],
                 'whatsapp_negocio' => $pagoConfig['whatsapp_negocio'],
             ],
-            'hoy' => now()->toDateString(),
+            'hoy' => BarberoPausa::ahoraMx()->toDateString(),
         ]);
     }
 }
