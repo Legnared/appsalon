@@ -409,16 +409,18 @@ export default function AdminIndex({
             </section>
 
             <div className={`agenda-resultados ${cargandoFecha ? 'cargando' : ''}`}>
-                <div className="resumen-kpi-grid">
+                <div className="resumen-kpi-grid tres-columnas">
                     <div className="kpi-card">
                         <span className="kpi-label">Citas del día</span>
                         <strong className="kpi-valor">{citasFiltradas.length}</strong>
                     </div>
                     <div className="kpi-card">
-                        <span className="kpi-label">Cobrado / Estimado</span>
-                        <strong className="kpi-valor">
-                            ${totalCobrado.toFixed(2)} / ${totalDia.toFixed(2)}
-                        </strong>
+                        <span className="kpi-label">Cobrado</span>
+                        <strong className="kpi-valor">${totalCobrado.toFixed(2)}</strong>
+                    </div>
+                    <div className="kpi-card">
+                        <span className="kpi-label">Estimado del día</span>
+                        <strong className="kpi-valor">${totalDia.toFixed(2)}</strong>
                     </div>
                 </div>
 
