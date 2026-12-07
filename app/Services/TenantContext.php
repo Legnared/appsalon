@@ -46,6 +46,84 @@ class TenantContext
     }
 
     /**
+     * Devuelve el correo remitente dinámico según el subdominio/slug del tenant
+     * sobre el dominio verificado en Resend (ej. demo@angeldevsign.com, barberia@angeldevsign.com).
+     */
+    public function mailFromAddress(): string
+    {
+        $fallback = (string) config('mail.from.address', 'citas@angeldevsign.com');
+        $slug = strtolower(trim((string) ($this->tenant?->slug ?? '')));
+
+        if ($slug === '' || ! str_contains($fallback, '@')) {
+            return $fallback;
+        }
+
+        [, $dominio] = explode('@', $fallback, 2);
+        $localPart = preg_replace('/[^a-z0-9._-]/', '', $slug) ?: 'citas';
+
+        // Si el dominio es onboarding@resend.dev (sandbox), conservar fallback
+        if (strtolower($dominio) === 'resend.dev') {
+            return $fallback;
+        }
+
+        return "{$localPart}@{$dominio}";
+    }
+
+    /**
+     * Paleta y estilo visual dinámico para correos según el tenant activo.
+     */
+    public function mailTheme(): array
+    {
+        $tenant = $this->tenant;
+        $acento = (string) ($tenant?->color_primario ?: '#d4a259');
+        $tema = $tenant ? $tenant->temaDiseno() : 'rustico_editorial';
+        $tagline = (string) ($tenant?->tagline ?: 'Estilo & Precisión');
+
+        if ($tema === 'boutique_claro') {
+            return [
+                'acento' => $acento,
+                'btn_texto' => '#ffffff',
+                'bg_outer' => '#f5f2ec',
+                'bg_card' => '#ffffff',
+                'bg_header' => '#faf7f2',
+                'bg_footer' => '#f3efe7',
+                'border' => '#e2d9cb',
+                'texto' => '#1e1b18',
+                'texto_suave' => '#5c5347',
+                'tagline' => $tagline,
+            ];
+        }
+
+        if ($tema === 'moderno_urbano') {
+            return [
+                'acento' => $acento,
+                'btn_texto' => '#ffffff',
+                'bg_outer' => '#0b1120',
+                'bg_card' => '#111827',
+                'bg_header' => '#0f172a',
+                'bg_footer' => '#0a0f1d',
+                'border' => '#1f2937',
+                'texto' => '#f8fafc',
+                'texto_suave' => '#94a3b8',
+                'tagline' => $tagline,
+            ];
+        }
+
+        return [
+            'acento' => $acento,
+            'btn_texto' => '#141210',
+            'bg_outer' => '#141210',
+            'bg_card' => '#1f1b17',
+            'bg_header' => '#241e19',
+            'bg_footer' => '#161310',
+            'border' => '#4a3a26',
+            'texto' => '#f5efe6',
+            'texto_suave' => '#b9afa1',
+            'tagline' => $tagline,
+        ];
+    }
+
+    /**
      * Genera la ruta de almacenamiento aislada por tenant dentro del disco público.
      */
     public function storagePath(string $folder): string
