@@ -20,6 +20,8 @@ class ConfirmarCuentaMail extends Mailable
 
     public array $temaCorreo;
 
+    public array $tpl;
+
     public function __construct(
         public string $nombre,
         public string $token,
@@ -29,6 +31,10 @@ class ConfirmarCuentaMail extends Mailable
         $this->marca = $marca ?: $ctx->brandName();
         $this->remitenteEmail = $ctx->mailFromAddress();
         $this->temaCorreo = $ctx->mailTheme();
+
+        $raw = CorreoPersonalizadoMail::forTenant($ctx->current(), 'confirmar_cuenta');
+        $reemplazos = ['{barberia}' => $this->marca, '{nombre}' => $this->nombre];
+        $this->tpl = array_map(fn ($v) => strtr((string) $v, $reemplazos), $raw);
     }
 
     public function envelope(): Envelope
@@ -38,7 +44,7 @@ class ConfirmarCuentaMail extends Mailable
                 $this->remitenteEmail,
                 $this->marca,
             ),
-            subject: "Confirma tu cuenta - {$this->marca}",
+            subject: $this->tpl['asunto'] ?: "Confirma tu cuenta - {$this->marca}",
         );
     }
 

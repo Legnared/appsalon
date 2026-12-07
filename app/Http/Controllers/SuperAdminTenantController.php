@@ -265,13 +265,11 @@ class SuperAdminTenantController extends Controller
                 'mercadopago_point_device_id' => $tenant->mercadopago_point_device_id ?? '',
                 'mercadopago_webhook_url' => $tenant->mercadopago_webhook_url ?? '',
                 'tiene_mp_token' => ! empty($tenant->mercadopago_access_token),
-                'email_template' => array_merge(
-                    CorreoPersonalizadoMail::defaults($tenant->nombre),
-                    is_array($tenant->configuracion_extra['email_template'] ?? null)
-                        ? $tenant->configuracion_extra['email_template']
-                        : []
-                ),
+                'email_template' => CorreoPersonalizadoMail::forTenant($tenant, 'bienvenida'),
+                'email_templates' => CorreoPersonalizadoMail::allForTenant($tenant),
             ],
+            'emailTemplateTipos' => CorreoPersonalizadoMail::catalog(),
+            'emailTemplateDefaults' => CorreoPersonalizadoMail::allDefaults($tenant->nombre),
             'featuresCatalog' => $this->features->catalog(),
             'featuresActivos' => $this->features->allForTenant($tenant),
         ]);
@@ -302,12 +300,13 @@ class SuperAdminTenantController extends Controller
             'mercadopago_webhook_url' => ['nullable', 'string', 'max:255'],
             'features' => ['nullable', 'array'],
             'email_template' => ['nullable', 'array'],
-            'email_template.encabezado' => ['nullable', 'string', 'max:120'],
-            'email_template.asunto' => ['nullable', 'string', 'max:160'],
-            'email_template.saludo' => ['nullable', 'string', 'max:160'],
-            'email_template.cuerpo' => ['nullable', 'string', 'max:2000'],
-            'email_template.boton_texto' => ['nullable', 'string', 'max:80'],
-            'email_template.pie' => ['nullable', 'string', 'max:200'],
+            'email_templates' => ['nullable', 'array'],
+            'email_templates.*.encabezado' => ['nullable', 'string', 'max:120'],
+            'email_templates.*.asunto' => ['nullable', 'string', 'max:160'],
+            'email_templates.*.saludo' => ['nullable', 'string', 'max:160'],
+            'email_templates.*.cuerpo' => ['nullable', 'string', 'max:2000'],
+            'email_templates.*.boton_texto' => ['nullable', 'string', 'max:80'],
+            'email_templates.*.pie' => ['nullable', 'string', 'max:200'],
         ]);
 
         $extra = is_array($tenant->configuracion_extra) ? $tenant->configuracion_extra : [];
@@ -316,8 +315,29 @@ class SuperAdminTenantController extends Controller
             $extra['tema_diseno'] = $validated['tema_diseno'];
         }
 
-        if (is_array($validated['email_template'] ?? null)) {
-            $defaultsTpl = CorreoPersonalizadoMail::defaults(trim($validated['nombre']));
+        if (is_array($validated['email_templates'] ?? null)) {
+            $templatesSanitizados = [];
+            foreach (array_keys(CorreoPersonalizadoMail::TIPOS) as $tipoKey) {
+                $entrada = $validated['email_templates'][$tipoKey] ?? null;
+                if (! is_array($entrada)) {
+                    continue;
+                }
+                $def = CorreoPersonalizadoMail::defaults(trim($validated['nombre']), $tipoKey);
+                $templatesSanitizados[$tipoKey] = [
+                    'encabezado' => trim((string) ($entrada['encabezado'] ?? $def['encabezado'])),
+                    'asunto' => trim((string) ($entrada['asunto'] ?? $def['asunto'])),
+                    'saludo' => trim((string) ($entrada['saludo'] ?? $def['saludo'])),
+                    'cuerpo' => trim((string) ($entrada['cuerpo'] ?? $def['cuerpo'])),
+                    'boton_texto' => trim((string) ($entrada['boton_texto'] ?? $def['boton_texto'])),
+                    'pie' => trim((string) ($entrada['pie'] ?? $def['pie'])),
+                ];
+            }
+            $extra['email_templates'] = $templatesSanitizados;
+            if (isset($templatesSanitizados['bienvenida'])) {
+                $extra['email_template'] = $templatesSanitizados['bienvenida'];
+            }
+        } elseif (is_array($validated['email_template'] ?? null)) {
+            $defaultsTpl = CorreoPersonalizadoMail::defaults(trim($validated['nombre']), 'bienvenida');
             $extra['email_template'] = [
                 'encabezado' => trim((string) ($validated['email_template']['encabezado'] ?? $defaultsTpl['encabezado'])),
                 'asunto' => trim((string) ($validated['email_template']['asunto'] ?? $defaultsTpl['asunto'])),
@@ -376,6 +396,7 @@ class SuperAdminTenantController extends Controller
         $validated = $request->validate([
             'email' => ['required', 'email', 'max:120'],
             'tenant_id' => ['nullable', 'integer', 'exists:tenants,id'],
+            'tipo' => ['nullable', 'in:bienvenida,confirmar_cuenta,reestablecer_password'],
             'email_template' => ['nullable', 'array'],
         ], [
             'email.required' => 'Indica un correo de destino para la prueba.',
@@ -388,21 +409,22 @@ class SuperAdminTenantController extends Controller
                 ? Tenant::find((int) $validated['tenant_id'])
                 : ($tenantContext->current() ?? Tenant::orderBy('id')->first());
 
+            $tipo = (string) ($validated['tipo'] ?? 'bienvenida');
             $override = is_array($validated['email_template'] ?? null)
                 ? $validated['email_template']
                 : null;
 
-            Mail::to($validated['email'])->send(new CorreoPersonalizadoMail($tenant, $override));
+            Mail::to($validated['email'])->send(new CorreoPersonalizadoMail($tenant, $override, $tipo));
 
             BitacoraService::registrar(
                 modulo: 'tenants',
                 accion: 'correo_prueba_enviado',
-                descripcion: "Correo con plantilla HTML enviado a {$validated['email']} vía {$mailer} (" . ($tenant?->nombre ?? 'SaaS') . ").",
-                detalles: ['email' => $validated['email'], 'mailer' => $mailer, 'tenant_id' => $tenant?->id],
+                descripcion: "Correo HTML ({$tipo}) enviado a {$validated['email']} vía {$mailer} (" . ($tenant?->nombre ?? 'SaaS') . ").",
+                detalles: ['email' => $validated['email'], 'mailer' => $mailer, 'tenant_id' => $tenant?->id, 'tipo' => $tipo],
                 nivel: 'exito'
             );
 
-            return back()->with('exito', "Correo HTML enviado a {$validated['email']} con la plantilla de " . ($tenant?->nombre ?? 'tu SaaS') . '.');
+            return back()->with('exito', "Correo HTML ({$tipo}) enviado a {$validated['email']} con la plantilla de " . ($tenant?->nombre ?? 'tu SaaS') . '.');
         } catch (Throwable $e) {
             BitacoraService::registrar(
                 modulo: 'tenants',

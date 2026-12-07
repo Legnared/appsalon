@@ -20,6 +20,8 @@ class ReestablecerPasswordMail extends Mailable
 
     public array $temaCorreo;
 
+    public array $tpl;
+
     public function __construct(
         public string $nombre,
         public string $token,
@@ -29,6 +31,10 @@ class ReestablecerPasswordMail extends Mailable
         $this->marca = $marca ?: $ctx->brandName();
         $this->remitenteEmail = $ctx->mailFromAddress();
         $this->temaCorreo = $ctx->mailTheme();
+
+        $raw = CorreoPersonalizadoMail::forTenant($ctx->current(), 'reestablecer_password');
+        $reemplazos = ['{barberia}' => $this->marca, '{nombre}' => $this->nombre];
+        $this->tpl = array_map(fn ($v) => strtr((string) $v, $reemplazos), $raw);
     }
 
     public function envelope(): Envelope
@@ -38,7 +44,7 @@ class ReestablecerPasswordMail extends Mailable
                 $this->remitenteEmail,
                 $this->marca,
             ),
-            subject: "Reestablece tu contraseña - {$this->marca}",
+            subject: $this->tpl['asunto'] ?: "Reestablece tu contraseña - {$this->marca}",
         );
     }
 

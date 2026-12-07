@@ -20,6 +20,12 @@
         'texto_suave' => '#b9afa1',
         'tagline' => 'Estilo & Precisión',
     ];
+    $p = $tpl ?? [];
+    $encabezadoTxt = $p['encabezado'] ?? 'EST. BARBER SHOP · REGISTRO';
+    $saludoTxt = $p['saludo'] ?? "¡Hola, {$nombre}!";
+    $cuerpoTxt = $p['cuerpo'] ?? "Has creado tu cuenta en {$nombreMarca}. Para comenzar a reservar tus citas, elegir tu barbero favorito y disfrutar de nuestros servicios, confirma tu correo presionando el siguiente botón:";
+    $botonTxt = $p['boton_texto'] ?? 'Confirmar mi Cuenta';
+    $pieTxt = $p['pie'] ?? "© " . date('Y') . " {$nombreMarca}. Todos los derechos reservados.";
 @endphp
 <body style="margin:0;padding:0;background-color:{{ $t['bg_outer'] }};font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:{{ $t['texto'] }};">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:{{ $t['bg_outer'] }};padding:32px 16px;">
@@ -29,7 +35,7 @@
                     <tr>
                         <td style="padding:28px 32px 20px;text-align:center;background-color:{{ $t['bg_header'] }};border-bottom:1px solid {{ $t['border'] }};">
                             <p style="margin:0 0 6px;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:{{ $t['acento'] }};font-weight:700;">
-                                EST. BARBER SHOP
+                                {{ $encabezadoTxt }}
                             </p>
                             <h1 style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:28px;color:{{ $t['texto'] }};font-weight:700;">
                                 {{ $nombreMarca }}
@@ -43,17 +49,17 @@
                     <tr>
                         <td style="padding:32px;">
                             <h2 style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-size:22px;color:{{ $t['texto'] }};">
-                                ¡Hola, {{ $nombre }}!
+                                {{ $saludoTxt }}
                             </h2>
                             <p style="margin:0 0 18px;font-size:15px;line-height:1.65;color:{{ $t['texto'] }};">
-                                Has creado tu cuenta en <strong style="color:{{ $t['acento'] }};">{{ $nombreMarca }}</strong>. Para comenzar a reservar tus citas, elegir tu barbero favorito y disfrutar de nuestros servicios, solo debes confirmar tu correo presionando el siguiente botón:
+                                {!! nl2br(e($cuerpoTxt)) !!}
                             </p>
 
                             <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:26px 0;">
                                 <tr>
                                     <td align="center">
                                         <a href="{{ $enlace }}" style="display:inline-block;padding:14px 32px;background-color:{{ $t['acento'] }};color:{{ $t['btn_texto'] }};text-decoration:none;font-size:15px;font-weight:700;border-radius:10px;letter-spacing:0.3px;">
-                                            Confirmar mi Cuenta
+                                            {{ $botonTxt }}
                                         </a>
                                     </td>
                                 </tr>
@@ -75,7 +81,7 @@
                     <tr>
                         <td style="padding:16px 32px;text-align:center;background-color:{{ $t['bg_footer'] }};border-top:1px solid {{ $t['border'] }};">
                             <p style="margin:0;font-size:12px;color:{{ $t['texto_suave'] }};">
-                                © {{ date('Y') }} {{ $nombreMarca }}. Todos los derechos reservados.
+                                {{ $pieTxt }}
                             </p>
                         </td>
                     </tr>
