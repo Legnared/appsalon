@@ -35,6 +35,7 @@ class ResolveTenant
                 }
                 $tenant = Tenant::where('activo', true)->orderBy('id')->first() ?? $tenant;
             } else {
+                View::share('currentTenant', $tenant);
                 abort(403, "La suscripción de {$tenant->nombre} se encuentra temporalmente suspendida. Contacta al administrador.");
             }
         }
