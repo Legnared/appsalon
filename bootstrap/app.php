@@ -19,7 +19,15 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\HandleInertiaRequests::class,
         ]);
 
-        $middleware->redirectGuestsTo('/');
+        $middleware->redirectGuestsTo(function (\Illuminate\Http\Request $request) {
+            $tenant = app(\App\Services\TenantContext::class)->current();
+
+            if ($tenant && ! app(\App\Services\TenantContext::class)->isMasterPortal() && $tenant->cmsActivo()) {
+                return '/login';
+            }
+
+            return '/';
+        });
 
         $middleware->validateCsrfTokens(except: [
             'api/webhooks/pagos/*',

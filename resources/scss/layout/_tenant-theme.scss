@@ -1,3 +1,64 @@
+@use '../base/variables' as v;
+
+// =========================================================================
+// Tokens Semánticos Unificados (--theme-*) — Única fuente de color del CMS y Panel
+// Resuelven automáticamente los 3 temas + data-custom-theme sin hex sueltos.
+// =========================================================================
+:root {
+    --theme-accent: var(--tenant-accent, #{v.$laton});
+    --theme-accent-bright: color-mix(in srgb, var(--theme-accent) 76%, #{v.$marfil});
+    --theme-accent-ink: var(--theme-accent-bright);
+    --theme-on-accent: var(--tenant-on-accent, #{v.$carbon});
+
+    --theme-bg: #{v.$carbon};
+    --theme-bg-alt: color-mix(in srgb, #{v.$cuero} 75%, #{v.$carbon});
+    --theme-surface: #{v.$cuero};
+    --theme-surface-2: #{v.$nogal};
+
+    --theme-ink: #{v.$marfil};
+    --theme-muted: #{v.$arena};
+    --theme-hero-ink: #{v.$marfil};
+    --theme-hero-muted: color-mix(in srgb, #{v.$marfil} 86%, transparent);
+
+    --theme-border: color-mix(in srgb, var(--theme-accent) 28%, transparent);
+    --theme-border-strong: color-mix(in srgb, var(--theme-accent) 56%, transparent);
+    --theme-soft: color-mix(in srgb, var(--theme-accent) 16%, transparent);
+    --theme-soft-hover: color-mix(in srgb, var(--theme-accent) 26%, transparent);
+    --theme-glow: color-mix(in srgb, var(--theme-accent) 34%, transparent);
+
+    --theme-overlay-strong: color-mix(in srgb, var(--theme-bg) 88%, transparent);
+    --theme-overlay-mid: color-mix(in srgb, var(--theme-bg) 62%, transparent);
+    --theme-overlay-soft: color-mix(in srgb, var(--theme-bg) 28%, transparent);
+
+    --theme-font-heading: #{v.$fuente_editorial};
+    --theme-font-body: #{v.$fuente_principal};
+    --theme-radius-card: 1.6rem;
+    --theme-radius-btn: 1rem;
+    --theme-shadow-card: 0 14px 32px color-mix(in srgb, var(--theme-bg) 65%, transparent);
+}
+
+html[data-design-template='moderno_urbano'] {
+    --theme-font-heading: #{v.$fuente_principal};
+    --theme-radius-card: 0.9rem;
+    --theme-radius-btn: 0.7rem;
+}
+
+html[data-design-template='boutique_claro'] {
+    --theme-bg: var(--light-bg);
+    --theme-bg-alt: var(--light-surface-2);
+    --theme-surface: var(--light-surface);
+    --theme-surface-2: var(--light-surface-2);
+    --theme-ink: var(--light-ink);
+    --theme-muted: var(--light-muted);
+    --theme-border: var(--light-border);
+    --theme-border-strong: color-mix(in srgb, var(--theme-accent) 52%, var(--light-ink));
+    --theme-accent-ink: color-mix(in srgb, var(--theme-accent) 68%, var(--light-ink));
+    --theme-overlay-strong: color-mix(in srgb, var(--light-ink) 84%, transparent);
+    --theme-overlay-mid: color-mix(in srgb, var(--light-ink) 56%, transparent);
+    --theme-overlay-soft: color-mix(in srgb, var(--light-ink) 22%, transparent);
+    --theme-shadow-card: 0 10px 26px color-mix(in srgb, var(--light-ink) 10%, transparent);
+}
+
 // =========================================================================
 // Tema Dinámico Completo por Tenant (Paleta derivada de --tenant-accent)
 // Danny's (#d4a259) conserva data-custom-theme="false" (0 regresiones).
@@ -16,6 +77,38 @@ html[data-custom-theme='true'] {
     --t-border-strong: color-mix(in srgb, var(--t-accent) 68%, transparent);
     --t-soft: color-mix(in srgb, var(--t-accent) 18%, transparent);
     --t-soft-hover: color-mix(in srgb, var(--t-accent) 28%, transparent);
+
+    --theme-accent: var(--t-accent);
+    --theme-accent-bright: var(--t-accent-bright);
+    --theme-accent-ink: var(--t-accent-bright);
+    --theme-on-accent: var(--t-on-accent);
+    --theme-bg: var(--t-bg);
+    --theme-bg-alt: color-mix(in srgb, var(--t-surface) 74%, var(--t-bg));
+    --theme-surface: var(--t-surface);
+    --theme-surface-2: var(--t-surface-2);
+    --theme-border: var(--t-border);
+    --theme-border-strong: var(--t-border-strong);
+    --theme-soft: var(--t-soft);
+    --theme-soft-hover: var(--t-soft-hover);
+    --theme-glow: color-mix(in srgb, var(--t-accent) 36%, transparent);
+    --theme-overlay-strong: color-mix(in srgb, var(--t-bg) 88%, transparent);
+    --theme-overlay-mid: color-mix(in srgb, var(--t-bg) 62%, transparent);
+    --theme-overlay-soft: color-mix(in srgb, var(--t-bg) 28%, transparent);
+
+    &[data-design-template='boutique_claro'] {
+        --theme-bg: var(--light-bg);
+        --theme-bg-alt: var(--light-surface-2);
+        --theme-surface: var(--light-surface);
+        --theme-surface-2: var(--light-surface-2);
+        --theme-ink: var(--light-ink);
+        --theme-muted: var(--light-muted);
+        --theme-border: var(--light-border);
+        --theme-border-strong: color-mix(in srgb, var(--t-accent) 52%, var(--light-ink));
+        --theme-accent-ink: color-mix(in srgb, var(--t-accent) 68%, var(--light-ink));
+        --theme-overlay-strong: color-mix(in srgb, var(--light-ink) 84%, transparent);
+        --theme-overlay-mid: color-mix(in srgb, var(--light-ink) 56%, transparent);
+        --theme-overlay-soft: color-mix(in srgb, var(--light-ink) 22%, transparent);
+    }
 
     body {
         background-color: var(--t-bg);

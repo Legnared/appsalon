@@ -45,6 +45,11 @@ class FeatureManager
             'descripcion' => 'Uso de dominio propio (ej. mibarberia.com) además del subdominio SaaS.',
             'categoria' => 'Marca',
         ],
+        'sitio_web_cms' => [
+            'nombre' => 'Sitio Web Multipágina (Mini-CMS)',
+            'descripcion' => 'Página de inicio pública, páginas administrables, menú y galería integrados con reservas.',
+            'categoria' => 'Marca',
+        ],
     ];
 
     public function __construct(
@@ -78,6 +83,7 @@ class FeatureManager
             'visagismo' => true,
             'crm_clientes' => true,
             'dominio_propio' => $esAnual,
+            'sitio_web_cms' => false,
         ];
     }
 

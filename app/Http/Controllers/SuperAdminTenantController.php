@@ -66,6 +66,7 @@ class SuperAdminTenantController extends Controller
                 'servicios_count' => (int) ($serviciosPorTenant[$t->id] ?? 0),
                 'modulos_activos' => count(array_filter($flags)),
                 'modulos_total' => count($flags),
+                'sitio_cms_activo' => (bool) ($flags['sitio_web_cms'] ?? false),
                 'created_at' => $t->created_at?->format('Y-m-d'),
             ];
         })->values();
@@ -446,7 +447,20 @@ class SuperAdminTenantController extends Controller
             $request->session()->put('dev_tenant_slug', $tenant->slug);
         }
 
-        return redirect('/admin')->with('exito', "Previsualizando '{$tenant->nombre}' ({$tenant->slug}).");
+        return redirect('/admin')->with('exito', "Previsualizando panel de '{$tenant->nombre}' ({$tenant->slug}).");
+    }
+
+    public function previsualizarSitio(Request $request, Tenant $tenant): RedirectResponse
+    {
+        $request->session()->put('superadmin_preview_tenant_slug', $tenant->slug);
+
+        if (app()->environment(['local', 'testing'])) {
+            $request->session()->put('dev_tenant_slug', $tenant->slug);
+
+            return redirect('/?preview=1&tenant=' . urlencode($tenant->slug));
+        }
+
+        return redirect('/?preview=1');
     }
 
     public function toggleActivo(Request $request, Tenant $tenant): RedirectResponse

@@ -43,6 +43,11 @@ class AuthController extends Controller
         ]);
     }
 
+    public function loginLegacy(Request $request): RedirectResponse
+    {
+        return $this->login($request);
+    }
+
     public function login(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -128,10 +133,10 @@ class AuthController extends Controller
         }
 
         if ($usuario->esAdmin() || $usuario->esBarbero()) {
-            return redirect('/admin');
+            return redirect()->intended('/admin');
         }
 
-        return redirect('/cita');
+        return redirect()->intended('/cita');
     }
 
     public function logout(Request $request): RedirectResponse

@@ -14,14 +14,17 @@ use App\Http\Controllers\PagoController;
 use App\Http\Controllers\PagoWebhookController;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\ServicioController;
+use App\Http\Controllers\SitioPublicoController;
 use App\Http\Controllers\SuperAdminCuentaController;
 use App\Http\Controllers\SuperAdminTenantController;
 use Illuminate\Support\Facades\Route;
 
-// Iniciar Sesión (con rate limiting anti fuerza bruta)
-Route::get('/', [AuthController::class, 'showLogin'])->name('login');
+// Inicio público (si CMS activo) o Login (si CMS inactivo) + Login dedicado en /login
+Route::get('/', [SitioPublicoController::class, 'homeOrLogin'])->name('home');
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.post');
 Route::get('/saas', [AuthController::class, 'showSaasLogin'])->name('saas.login');
-Route::post('/', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.attempt');
+Route::post('/', [AuthController::class, 'loginLegacy'])->middleware('throttle:10,1')->name('login.attempt');
 Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Recuperar Password (con rate limiting para proteger cuota Resend)
@@ -120,6 +123,7 @@ Route::middleware(['auth', 'bitacora_admin'])->group(function () {
     Route::put('/super-admin/barberias/{tenant}', [SuperAdminTenantController::class, 'actualizar'])->name('superadmin.tenants.update');
     Route::post('/super-admin/barberias/{tenant}/toggle', [SuperAdminTenantController::class, 'toggleActivo'])->name('superadmin.tenants.toggle');
     Route::get('/super-admin/barberias/{tenant}/previsualizar', [SuperAdminTenantController::class, 'previsualizar'])->name('superadmin.tenants.previsualizar');
+    Route::get('/super-admin/barberias/{tenant}/previsualizar-sitio', [SuperAdminTenantController::class, 'previsualizarSitio'])->name('superadmin.tenants.previsualizar_sitio');
     Route::post('/super-admin/correo-prueba', [SuperAdminTenantController::class, 'enviarCorreoPrueba'])->name('superadmin.mail.test');
     Route::post('/super-admin/sembrar-demo', [SuperAdminTenantController::class, 'sembrarDemo'])->name('superadmin.demo.seed');
 
@@ -128,3 +132,8 @@ Route::middleware(['auth', 'bitacora_admin'])->group(function () {
     Route::post('/super-admin/cuenta-roles/usuarios/{usuarioId}/cambiar-password', [SuperAdminCuentaController::class, 'cambiarPasswordUsuario'])->name('superadmin.cuenta.usuario.password');
     Route::post('/super-admin/cuenta-roles/usuarios/{usuarioId}/enviar-reset', [SuperAdminCuentaController::class, 'enviarResetUsuario'])->name('superadmin.cuenta.usuario.reset');
 });
+
+// Páginas públicas dinámicas del Mini-CMS (siempre al final para evitar colisiones)
+Route::get('/{slug}', [SitioPublicoController::class, 'pagina'])
+    ->where('slug', '[a-z0-9\-]+')
+    ->name('sitio.pagina');

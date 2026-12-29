@@ -119,6 +119,39 @@ class Tenant extends Model
             : 'rustico_editorial';
     }
 
+    public function sitioConfig(): array
+    {
+        $raw = is_array($this->configuracion_extra['sitio'] ?? null)
+            ? $this->configuracion_extra['sitio']
+            : [];
+
+        return array_merge([
+            'habilitado' => false,
+            'etiqueta_superior' => 'EST. BARBER SHOP',
+            'direccion' => '',
+            'ciudad' => '',
+            'telefono_publico' => '',
+            'google_maps_url' => '',
+            'instagram_url' => '',
+            'facebook_url' => '',
+            'tiktok_url' => '',
+            'footer_texto' => '',
+            'mostrar_boton_reservar_nav' => true,
+            'seo_titulo_default' => '',
+            'seo_descripcion_default' => '',
+        ], $raw);
+    }
+
+    public function cmsActivo(): bool
+    {
+        $featureActivo = app(\App\Services\FeatureManager::class)->active('sitio_web_cms', $this);
+        if (! $featureActivo) {
+            return false;
+        }
+
+        return (bool) ($this->sitioConfig()['habilitado'] ?? false);
+    }
+
     public function toFrontendArray(): array
     {
         return [
@@ -158,5 +191,20 @@ class Tenant extends Model
     public function horarios(): HasMany
     {
         return $this->hasMany(HorarioLaboral::class, 'tenant_id');
+    }
+
+    public function sitioPaginas(): HasMany
+    {
+        return $this->hasMany(SitioPagina::class, 'tenant_id');
+    }
+
+    public function sitioMenuItems(): HasMany
+    {
+        return $this->hasMany(SitioMenuItem::class, 'tenant_id');
+    }
+
+    public function sitioMedios(): HasMany
+    {
+        return $this->hasMany(SitioMedio::class, 'tenant_id');
     }
 }

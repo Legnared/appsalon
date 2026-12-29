@@ -139,8 +139,42 @@ class ResolveTenant
         }
 
         // 4. Fallback al primer tenant activo (garantiza 0 regresiones en Danny's BarberShop)
-        return Tenant::where('activo', true)->orderBy('id')->first()
+        $fallback = Tenant::where('activo', true)->orderBy('id')->first()
             ?? Tenant::orderBy('id')->first();
+
+        // Protección opcional ante host externo desconocido cuando el tenant fallback tiene CMS público activo:
+        // No afecta local (*.test, localhost, 127.0.0.1), dominios técnicos de Railway (*.up.railway.app),
+        // portal maestro (admin.*), ni tenants con el CMS apagado.
+        if (
+            $fallback
+            && $this->isUnknownExternalHost($host)
+            && $fallback->cmsActivo()
+        ) {
+            $request->attributes->set('tenant_unknown_host', true);
+            if (filter_var(env('TENANT_STRICT_HOST_RESOLUTION', false), FILTER_VALIDATE_BOOLEAN)) {
+                abort(404, 'Sitio no encontrado para este dominio.');
+            }
+        }
+
+        return $fallback;
+    }
+
+    private function isUnknownExternalHost(string $host): bool
+    {
+        if (
+            $host === ''
+            || app()->environment(['local', 'testing'])
+            || filter_var($host, FILTER_VALIDATE_IP)
+            || in_array($host, ['localhost', '127.0.0.1'], true)
+            || str_ends_with($host, '.test')
+            || str_ends_with($host, '.local')
+            || str_ends_with($host, '.up.railway.app')
+            || $this->isMasterAdminHost($host)
+        ) {
+            return false;
+        }
+
+        return true;
     }
 
     private function extractSubdomain(string $host): ?string

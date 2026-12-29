@@ -219,11 +219,21 @@ export default function SuperAdminIndex({ tenants = [], resumen = {}, infra = {}
                         </div>
 
                         <div className="tenant-card-actions">
+                            {t.sitio_cms_activo && (
+                                <a
+                                    href={SuperAdminTenantController.previsualizarSitio.url({ tenant: t.id })}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="boton"
+                                >
+                                    Ver Sitio Web
+                                </a>
+                            )}
                             <a
                                 href={SuperAdminTenantController.previsualizar.url({ tenant: t.id })}
-                                className="boton"
+                                className={t.sitio_cms_activo ? 'boton boton-secundario' : 'boton'}
                             >
-                                Previsualizar
+                                Ver Panel
                             </a>
                             <Link
                                 href={SuperAdminTenantController.showEditar.url({ tenant: t.id })}
