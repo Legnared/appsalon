@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import Swal from 'sweetalert2';
 import AdminController from '@/actions/App/Http/Controllers/AdminController';
+import AdminSitioController from '@/actions/App/Http/Controllers/AdminSitioController';
 import AuthController from '@/actions/App/Http/Controllers/AuthController';
 import BarberoController from '@/actions/App/Http/Controllers/BarberoController';
 import BitacoraController from '@/actions/App/Http/Controllers/BitacoraController';
@@ -52,6 +53,7 @@ export default function AppSidebar() {
     const esCliente = !esAdmin && !esBarbero;
     const tieneMultiBarbero = useFeature('multi_barbero', true);
     const tieneCrmClientes = useFeature('crm_clientes', true);
+    const tieneSitioCms = useFeature('sitio_web_cms', false);
 
     const isPath = (prefix) => url.startsWith(prefix);
     const rolLabel = esAdmin ? 'Dueño / Admin' : esBarbero ? 'Barbero' : 'Cliente';
@@ -84,7 +86,7 @@ export default function AppSidebar() {
                     <>
                         <Link
                             href={AdminController.index.url()}
-                            className={`sidebar-link ${isPath('/admin') ? 'activo' : ''}`}
+                            className={`sidebar-link ${url === '/admin' || url.startsWith('/admin?') ? 'activo' : ''}`}
                         >
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
                                 <rect x="3" y="4" width="18" height="18" rx="2" />
@@ -159,6 +161,20 @@ export default function AppSidebar() {
                             </svg>
                             <span>Mi Marca y Logo</span>
                         </Link>
+
+                        {tieneSitioCms && (
+                            <Link
+                                href={AdminSitioController.index.url()}
+                                className={`sidebar-link ${isPath('/admin/sitio') ? 'activo' : ''}`}
+                            >
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                                    <circle cx="12" cy="12" r="10" />
+                                    <line x1="2" y1="12" x2="22" y2="12" />
+                                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                                </svg>
+                                <span>Mi Sitio Web</span>
+                            </Link>
+                        )}
 
                         {puedeVerBitacora && (
                             <div className="sidebar-group">

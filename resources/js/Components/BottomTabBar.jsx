@@ -22,7 +22,7 @@ export default function BottomTabBar() {
             <nav className="bottom-tab-bar pb-safe" aria-label="Navegación principal móvil">
                 <Link
                     href={AdminController.index.url()}
-                    className={`bottom-tab-item ${isPath('/admin') ? 'activo' : ''}`}
+                    className={`bottom-tab-item ${url === '/admin' || url.startsWith('/admin?') ? 'activo' : ''}`}
                 >
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
                         <rect x="3" y="4" width="18" height="18" rx="2" />
@@ -87,7 +87,7 @@ export default function BottomTabBar() {
             <nav className="bottom-tab-bar pb-safe" aria-label="Navegación barbero móvil">
                 <Link
                     href={AdminController.index.url()}
-                    className={`bottom-tab-item ${isPath('/admin') ? 'activo' : ''}`}
+                    className={`bottom-tab-item ${url === '/admin' || url.startsWith('/admin?') ? 'activo' : ''}`}
                 >
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
                         <rect x="3" y="4" width="18" height="18" rx="2" />

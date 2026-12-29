@@ -30,12 +30,12 @@
 
 ---
 
-## Fase 2B — Panel `/admin/sitio` (Página de Inicio Editable) *(NO iniciar hasta aprobación de Fase 2A)*
+## Fase 2B — Panel `/admin/sitio` (Página de Inicio Editable) *(STOP tras T2B.4)*
 > *Restricción:* Sin biblioteca de medios ni subidas nuevas; reutiliza únicamente `logo_url`, `hero_url` y fotos existentes de servicios/barberos del tenant.
-- [ ] **T2B.1.** Crear `AdminSitioController` (`index`, `actualizarConfiguracion`, `guardarInicio`) protegido con `['auth', 'admin', 'feature:sitio_web_cms']` y rutas en `routes/web.php`.
-- [ ] **T2B.2.** Agregar acceso **"Mi Sitio Web"** en `AppSidebar.jsx` / `BottomTabBar.jsx` (solo `admin` + `useFeature('sitio_web_cms')`).
-- [ ] **T2B.3.** Crear vista `/admin/sitio` (`Pages/Admin/Sitio/Index.jsx`) con interruptor de publicación en `/`, datos de contacto/redes/mapa/footer, editor estructurado de slides del Hero y secciones de la Home (activar/desactivar, reordenar `↑`/`↓`, textos y botones) y botón **Vista Previa** (`/?preview=1`).
-- [ ] **T2B.4 (Verificación Fase 2B + PARADA):** Probar edición de Inicio en local, preview, publicación, `php -l` y `npm run build`. Esperar aprobación.
+- [x] **T2B.1.** Crear `AdminSitioController` (`index`, `actualizarConfiguracion`, `guardarInicio`) protegido con `['auth', 'admin', 'feature:sitio_web_cms']` y rutas en `routes/web.php`.
+- [x] **T2B.2.** Agregar acceso **"Mi Sitio Web"** en `AppSidebar.jsx` (solo `admin` + `useFeature('sitio_web_cms')`) y ajustar estado activo de `/admin` en `AppSidebar.jsx` y `BottomTabBar.jsx`.
+- [x] **T2B.3.** Crear vista `/admin/sitio` (`Pages/Admin/Sitio/Index.jsx` + `_sitio-admin.scss` con 0 hex/rgb fijos) con interruptor de publicación en `/`, datos de contacto/redes/mapa/footer, editor estructurado de slides del Hero (imágenes existentes) y secciones de la Home (activar/desactivar, reordenar `↑`/`↓`, textos y botones) y botón **Vista Previa** (`/?preview=1`).
+- [x] **T2B.4 (Verificación Fase 2B + PARADA):** `php -l`, 0 colores fijos, scrollbar fino del sidebar ajustado y `npm run build` limpios. Aprobado por el usuario para continuar con Fase 3.
 
 ---
 

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminSitioController;
 use App\Http\Controllers\APIController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BarberoController;
@@ -110,6 +111,13 @@ Route::middleware(['auth', 'admin'])->group(function () {
     // Personalización de Marca, Logo y Portada de la Barbería (Spec 017+)
     Route::get('/mi-marca', [MarcaController::class, 'index'])->name('marca.index');
     Route::post('/mi-marca', [MarcaController::class, 'actualizar'])->name('marca.update');
+
+    // Mini-CMS Sitio Web del Dueño (Spec 025 · Fase 2B · Modular: sitio_web_cms)
+    Route::middleware('feature:sitio_web_cms')->group(function () {
+        Route::get('/admin/sitio', [AdminSitioController::class, 'index'])->name('admin.sitio.index');
+        Route::post('/admin/sitio/configuracion', [AdminSitioController::class, 'actualizarConfiguracion'])->name('admin.sitio.configuracion');
+        Route::post('/admin/sitio/inicio', [AdminSitioController::class, 'guardarInicio'])->name('admin.sitio.inicio');
+    });
 });
 
 // Exclusivo Admin Técnico / Super-Admin SaaS (NO dueño/barbero) (Spec 014 + Spec 017)
