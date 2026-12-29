@@ -26,7 +26,8 @@ class ResolveTenant
 
         $tenant = $this->resolveFromRequest($request);
 
-        $esRutaSuperAdmin = $request->is('super-admin', 'super-admin/*', 'logout');
+        $esRutaSuperAdmin = $request->is('super-admin', 'super-admin/*', 'saas', 'logout')
+            || ($request->isMethod('post') && $request->is('login', '/') && $request->boolean('modo_saas'));
 
         if ($tenant && ! $tenant->activo) {
             if ($esRutaSuperAdmin) {
@@ -93,9 +94,10 @@ class ResolveTenant
                 $previewSlug = (string) $request->session()->get('superadmin_preview_tenant_slug', '');
                 if ($previewSlug !== '') {
                     $byPreview = Tenant::where('slug', $previewSlug)->first();
-                    if ($byPreview) {
+                    if ($byPreview && $byPreview->activo) {
                         return $byPreview;
                     }
+                    $request->session()->forget('superadmin_preview_tenant_slug');
                 }
             }
         }
