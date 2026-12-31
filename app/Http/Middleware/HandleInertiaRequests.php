@@ -80,6 +80,7 @@ class HandleInertiaRequests extends Middleware
             'flash' => [
                 'exito' => fn () => $request->session()->get('exito'),
                 'error' => fn () => $request->session()->get('error'),
+                'aviso_reserva' => fn () => $request->session()->get('aviso_reserva'),
             ],
         ];
     }

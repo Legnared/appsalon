@@ -20,6 +20,13 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->redirectGuestsTo(function (\Illuminate\Http\Request $request) {
+            if ($request->hasSession() && $request->is('cita', 'cita/*')) {
+                $request->session()->flash(
+                    'aviso_reserva',
+                    'Inicia sesión o regístrate primero para reservar tu cita.'
+                );
+            }
+
             $tenant = app(\App\Services\TenantContext::class)->current();
 
             if ($tenant && ! app(\App\Services\TenantContext::class)->isMasterPortal() && $tenant->cmsActivo()) {

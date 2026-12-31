@@ -1051,6 +1051,32 @@
     color: var(--theme-muted);
 }
 
+// Callout en /login cuando un visitante llega desde "Reservar Cita"
+.login-reserva-callout {
+    margin: 0 0 2rem;
+    padding: 1.6rem 1.8rem;
+    border-radius: var(--theme-radius-card);
+    background: var(--theme-soft);
+    border: 1px solid var(--theme-border-strong);
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    text-align: center;
+
+    p {
+        margin: 0;
+        font-size: 1.45rem;
+        font-weight: 600;
+        color: var(--theme-ink);
+        line-height: 1.5;
+    }
+
+    .boton {
+        margin: 0;
+        width: 100%;
+    }
+}
+
 // =========================================================================
 // Respeto estricto a prefers-reduced-motion y toggle manual .reducir-animaciones
 // =========================================================================

@@ -165,6 +165,7 @@ class Tenant extends Model
             'tema_diseno' => $this->temaDiseno(),
             'whatsapp_negocio' => $this->whatsapp_negocio ?: (string) config('payments.whatsapp_negocio'),
             'plan' => $this->plan,
+            'cms_activo' => $this->cmsActivo(),
         ];
     }
 

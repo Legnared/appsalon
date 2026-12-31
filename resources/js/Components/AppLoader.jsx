@@ -15,7 +15,7 @@ export default function AppLoader() {
             clearTimeout(timerRef.current);
             timerRef.current = setTimeout(() => {
                 setVisible(true);
-            }, 180);
+            }, 40);
         });
 
         const offFinish = router.on('finish', () => {
